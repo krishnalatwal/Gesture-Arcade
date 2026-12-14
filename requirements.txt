@@ -1,0 +1,7 @@
+# Gesture Arcade dependencies (all free, everything runs locally).
+# Uses the MediaPipe Tasks HandLandmarker API; the ~8 MB model file
+# downloads automatically on first run. Python 3.10-3.12 recommended.
+mediapipe>=0.10
+opencv-python>=4.8
+pyautogui>=0.9.54
+numpy>=1.26
