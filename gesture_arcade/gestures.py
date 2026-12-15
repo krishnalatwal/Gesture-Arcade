@@ -196,7 +196,7 @@ class Smoother:
 
 def map_active_region(
     point: Point,
-    region: Tuple[float, float, float, float] = (0.15, 0.15, 0.85, 0.85),
+    region: Tuple[float, float, float, float] = (0.10, 0.12, 0.90, 0.88),
 ) -> Point:
     """Map a point inside a central camera region to full [0,1] space.
 

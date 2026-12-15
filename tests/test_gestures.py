@@ -135,7 +135,7 @@ class HelperTests(unittest.TestCase):
 
     def test_active_region_maps_and_clamps(self):
         self.assertEqual(map_active_region((0.5, 0.5)), (0.5, 0.5))
-        self.assertEqual(map_active_region((0.15, 0.85)), (0.0, 1.0))
+        self.assertEqual(map_active_region((0.10, 0.88)), (0.0, 1.0))
         self.assertEqual(map_active_region((0.0, 1.0)), (0.0, 1.0))  # clamped
 
 

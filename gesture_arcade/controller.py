@@ -102,6 +102,9 @@ def run_controller() -> None:
                     gui.mouseUp()
                     mouse_down = False
 
+            fh, fw = frame.shape[:2]
+            cv2.rectangle(frame, (int(0.10 * fw), int(0.12 * fh)),
+                          (int(0.90 * fw), int(0.88 * fh)), ACCENT, 1, cv2.LINE_AA)
             status = "CONTROL ON" if control_on else "CONTROL OFF - press C"
             draw_panel(cv2, frame, [
                 (status, GREEN if control_on else RED),
