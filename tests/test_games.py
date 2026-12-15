@@ -4,7 +4,7 @@ import random
 import unittest
 
 from gesture_arcade.fruit_logic import Fruit, FruitGame
-from gesture_arcade.pong_logic import PongGame
+from gesture_arcade.pong_logic import BALL_MAX_SPEED, PongGame
 
 
 def still_fruit(game, x=640, y=360, kind="fruit"):
@@ -92,6 +92,38 @@ class PongTests(unittest.TestCase):
         self.game.ball_vy = 0
         self.game.update(0.02, player_target_y=None)
         self.assertGreater(self.game.ball_vx, 0)
+
+    def test_fast_ball_cannot_tunnel_through_player_paddle(self):
+        # Regression: at max speed one capped 50 ms frame moves the ball
+        # 80 px, wider than the paddle zone; it used to pass through a
+        # perfectly placed paddle and concede a goal.
+        self.game.ball_x = 120
+        self.game.ball_y = self.game.player_y
+        self.game.ball_vx = -BALL_MAX_SPEED
+        self.game.ball_vy = 0
+        self.game.update(0.05, player_target_y=None)
+        self.assertGreater(self.game.ball_vx, 0)  # bounced, not a goal
+        self.assertEqual(self.game.ai_score, 0)
+
+    def test_fast_ball_cannot_tunnel_through_ai_paddle(self):
+        self.game.ball_x = self.game.width - 120
+        self.game.ball_y = self.game.ai_y
+        self.game.ball_vx = BALL_MAX_SPEED
+        self.game.ball_vy = 0
+        self.game.update(0.05, player_target_y=None)
+        self.assertLess(self.game.ball_vx, 0)
+        self.assertEqual(self.game.player_score, 0)
+
+    def test_fast_missed_ball_still_scores(self):
+        # Substepping must not invent saves: a ball nowhere near the
+        # paddle still concedes on a long frame.
+        self.game.ball_x = 60
+        self.game.ball_y = 100
+        self.game.player_y = 600
+        self.game.ball_vx = -BALL_MAX_SPEED
+        self.game.ball_vy = 0
+        self.game.update(0.05, player_target_y=None)
+        self.assertEqual(self.game.ai_score, 1)
 
     def test_missed_paddle_scores_for_ai(self):
         self.game.ball_x = 5

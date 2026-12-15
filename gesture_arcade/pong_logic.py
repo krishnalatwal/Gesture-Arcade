@@ -21,6 +21,11 @@ BALL_MAX_SPEED = 1600.0
 SPEED_UP = 1.12            # multiplier per paddle hit
 AI_MAX_SPEED = 460.0       # px/s; slower than a fast ball on purpose
 AI_DEADZONE = 26.0
+# Physics substep cap: at BALL_MAX_SPEED a single 50 ms frame (the
+# renderer's dt cap) moves the ball 80 px, wider than the 24 px paddle
+# collision zone, so one step can tunnel straight through a paddle.
+# 1/240 s keeps each substep under 7 px at max speed.
+MAX_STEP_DT = 1.0 / 240.0
 
 
 @dataclass
@@ -58,6 +63,16 @@ class PongGame:
     def update(self, dt: float, player_target_y: float | None) -> None:
         if self.winner is not None or dt <= 0:
             return
+        # Substep so a fast ball cannot tunnel through a paddle on a
+        # long frame; total simulated time is still exactly dt.
+        steps = max(1, math.ceil(dt / MAX_STEP_DT))
+        step_dt = dt / steps
+        for _ in range(steps):
+            self._step(step_dt, player_target_y)
+            if self.winner is not None:
+                break
+
+    def _step(self, dt: float, player_target_y: float | None) -> None:
         if player_target_y is not None:
             self.player_y = self._clamp_paddle(player_target_y)
 

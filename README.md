@@ -17,7 +17,7 @@ tracking runs fully locally.
 ## Status (honest)
 
 Built and logic-tested headlessly: the gesture engine and both games'
-rules live in pure modules with 29 unit tests (synthetic hand landmarks,
+rules live in pure modules with 32 unit tests (synthetic hand landmarks,
 deterministic game simulations) — all passing. **The webcam pipeline
 itself has not been run on a Mac yet**; first real camera test is on
 the machine with the camera. Expect to tune thresholds (pinch
@@ -93,7 +93,7 @@ gesture_arcade/
   controller.py             Mac mouse+keyboard control app
   fruit_game.py             Fruit Slice renderer
   pong_game.py              Hand Pong renderer
-tests/                      29 unit tests, no camera needed
+tests/                      32 unit tests, no camera needed
 ```
 
 Run tests anytime (no dependencies needed beyond the standard library):
