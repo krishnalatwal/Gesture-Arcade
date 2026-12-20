@@ -47,6 +47,31 @@ class FruitTests(unittest.TestCase):
         cut = self.game.slice((500, 500), (780, 500), speed=1200)
         self.assertEqual(cut, [])
 
+    def test_three_fruit_one_swipe_earns_combo_bonus(self):
+        for x in (500, 640, 780):
+            still_fruit(self.game, x=x)
+        cut = self.game.slice((400, 360), (880, 360), speed=1600)
+        self.assertEqual(len(cut), 3)
+        # 3 fruit + combo bonus equal to the fruit count = double.
+        self.assertEqual(self.game.last_combo_bonus, 3)
+        self.assertEqual(self.game.score, 6)
+
+    def test_two_fruit_one_swipe_no_combo(self):
+        for x in (560, 720):
+            still_fruit(self.game, x=x)
+        self.game.slice((400, 360), (880, 360), speed=1600)
+        self.assertEqual(self.game.last_combo_bonus, 0)
+        self.assertEqual(self.game.score, 2)
+
+    def test_bomb_in_swipe_cancels_combo(self):
+        for x in (460, 600, 740):
+            still_fruit(self.game, x=x)
+        still_fruit(self.game, x=860, kind="bomb")
+        self.game.slice((380, 360), (920, 360), speed=1600)
+        self.assertEqual(self.game.last_combo_bonus, 0)
+        self.assertEqual(self.game.score, 3)  # fruit still score
+        self.assertEqual(self.game.lives, 2)
+
     def test_slicing_bomb_costs_life(self):
         still_fruit(self.game, kind="bomb")
         self.game.slice((500, 360), (780, 360), speed=1200)

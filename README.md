@@ -11,18 +11,20 @@ tracking runs fully locally.
    Subway Surfers become playable by waving), fist presses space.
 2. **Fruit Slice** — your fingertip is the blade. Swipe fast through
    tossed fruit to slice it; bombs and dropped fruit cost lives.
+   Cutting 3+ fruit in one clean swipe (no bomb) earns a combo bonus
+   equal to the fruit count — those fruit score double.
 3. **Hand Pong** — move your hand up/down to control your paddle
    against an AI paddle. First to 7.
 
 ## Status (honest)
 
 Built and logic-tested headlessly: the gesture engine and both games'
-rules live in pure modules with 32 unit tests (synthetic hand landmarks,
-deterministic game simulations) — all passing. **The webcam pipeline
-itself has not been run on a Mac yet**; first real camera test is on
-the machine with the camera. Expect to tune thresholds (pinch
-sensitivity, swipe distance, cursor smoothing) after the first run —
-they're named constants at the top of each module.
+rules live in pure modules with 35 unit tests (synthetic hand landmarks,
+deterministic game simulations) — all passing. **Run on a real Mac
+(2026-12-15):** the controller works after a cursor-mapping fix and both
+games were checked. Thresholds (pinch sensitivity, swipe distance,
+cursor smoothing) are named constants at the top of each module if they
+need tuning for your lighting/distance.
 
 ## Mac setup
 
@@ -93,7 +95,7 @@ gesture_arcade/
   controller.py             Mac mouse+keyboard control app
   fruit_game.py             Fruit Slice renderer
   pong_game.py              Hand Pong renderer
-tests/                      32 unit tests, no camera needed
+tests/                      35 unit tests, no camera needed
 ```
 
 Run tests anytime (no dependencies needed beyond the standard library):
@@ -107,5 +109,5 @@ python -m unittest discover -s tests -v
 - Two-hand mode (second hand = modifier / second paddle)
 - Pinch-and-twist volume, two-finger swipe for macOS Spaces
 - Gesture profiles per game (remap swipes/fist to any keys)
-- Combo scoring + slice-direction bonus in Fruit Slice
+- Slice-direction bonus in Fruit Slice (combo scoring done)
 - Record/replay a gesture macro (wave = run a shortcut sequence)

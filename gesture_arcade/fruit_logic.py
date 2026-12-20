@@ -19,6 +19,9 @@ GRAVITY = 1400.0          # px/s^2
 MIN_SLICE_SPEED = 450.0   # px/s the blade must move to cut
 BOMB_CHANCE = 0.18
 START_LIVES = 3
+# Cutting at least this many fruit in one clean swipe (no bomb) earns a
+# combo bonus equal to the fruit count, i.e. those fruit score double.
+COMBO_MIN_FRUIT = 3
 
 
 @dataclass
@@ -57,6 +60,9 @@ class FruitGame:
     lives: int = START_LIVES
     fruits: List[Fruit] = field(default_factory=list)
     game_over: bool = False
+    # Combo earned by the most recent slice() call (0 = none), so the
+    # renderer can flash it without duplicating the scoring rule.
+    last_combo_bonus: int = 0
     _spawn_timer: float = 0.0
     _elapsed: float = 0.0
 
@@ -65,6 +71,7 @@ class FruitGame:
         self.lives = START_LIVES
         self.fruits.clear()
         self.game_over = False
+        self.last_combo_bonus = 0
         self._spawn_timer = 0.0
         self._elapsed = 0.0
 
@@ -117,7 +124,11 @@ class FruitGame:
 
         A slow pass does not cut (you must actually swipe). Returns the
         fruits/bombs cut by this segment so the renderer can flash them.
+        Cutting COMBO_MIN_FRUIT or more fruit in one segment with no bomb
+        earns a combo bonus equal to the fruit count (see
+        ``last_combo_bonus``); a bomb in the same swipe cancels the bonus.
         """
+        self.last_combo_bonus = 0
         if self.game_over or speed < MIN_SLICE_SPEED:
             return []
         cut: List[Fruit] = []
@@ -131,6 +142,11 @@ class FruitGame:
                     self._lose_life()
                 else:
                     self.score += 1
+        fruit_cut = sum(1 for f in cut if f.kind == "fruit")
+        bomb_cut = any(f.kind == "bomb" for f in cut)
+        if fruit_cut >= COMBO_MIN_FRUIT and not bomb_cut:
+            self.last_combo_bonus = fruit_cut
+            self.score += self.last_combo_bonus
         if cut:
             self.fruits = [f for f in self.fruits if not f.sliced]
         return cut

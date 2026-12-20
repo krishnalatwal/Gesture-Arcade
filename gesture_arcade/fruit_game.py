@@ -31,6 +31,8 @@ def run_fruit() -> None:
     game = FruitGame(rng=random.Random())
     trail: deque = deque()  # (t, x_px, y_px)
     flash_until = 0.0
+    combo_text = ""
+    combo_until = 0.0
     last = time.monotonic()
 
     with HandTracker() as tracker:
@@ -53,6 +55,9 @@ def run_fruit() -> None:
                     cut = game.slice((px, py), tip, speed)
                     if any(f.kind == "bomb" for f in cut):
                         flash_until = now + 0.25
+                    if game.last_combo_bonus:
+                        combo_text = f"COMBO +{game.last_combo_bonus}"
+                        combo_until = now + 0.9
                 trail.append((now, tip[0], tip[1]))
             while trail and now - trail[0][0] > TRAIL_SECONDS:
                 trail.popleft()
@@ -90,6 +95,8 @@ def run_fruit() -> None:
                 (f"Score: {game.score}   Lives: {game.lives}", INK),
                 ("Swipe fast to slice - avoid bombs!", ACCENT),
             ])
+            if now < combo_until:
+                draw_center_text(cv2, frame, combo_text, 0.30, 1.2, GREEN)
             if game.game_over:
                 draw_center_text(cv2, frame, "GAME OVER", 0.45, 1.8, RED)
                 draw_center_text(cv2, frame, f"Score {game.score} - press R to restart",
