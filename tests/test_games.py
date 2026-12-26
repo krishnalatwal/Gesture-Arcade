@@ -90,6 +90,32 @@ class FruitTests(unittest.TestCase):
         bomb_game.update(0.01)
         self.assertEqual(bomb_game.lives, 3)
 
+    def test_fruit_bounces_off_left_wall_instead_of_leaving(self):
+        # Regression: edge fruit with outward drift used to exit
+        # sideways, become unsliceable, and still cost a life on drop.
+        fruit = still_fruit(self.game, x=45)
+        fruit.vx, fruit.vy = -140, -900
+        self.game.update(0.05)
+        self.assertGreaterEqual(fruit.x, fruit.radius)
+        self.assertGreater(fruit.vx, 0)  # reflected back into play
+        self.assertIn(fruit, self.game.fruits)
+        self.assertEqual(self.game.lives, 3)
+
+    def test_fruit_bounces_off_right_wall_instead_of_leaving(self):
+        fruit = still_fruit(self.game, x=self.game.width - 45)
+        fruit.vx, fruit.vy = 140, -900
+        self.game.update(0.05)
+        self.assertLessEqual(fruit.x, self.game.width - fruit.radius)
+        self.assertLess(fruit.vx, 0)
+        self.assertIn(fruit, self.game.fruits)
+
+    def test_bomb_bounces_off_wall_too(self):
+        bomb = still_fruit(self.game, x=45, kind="bomb")
+        bomb.vx, bomb.vy = -140, -900
+        self.game.update(0.05)
+        self.assertGreater(bomb.vx, 0)
+        self.assertIn(bomb, self.game.fruits)
+
     def test_game_over_and_restart(self):
         self.game.lives = 1
         still_fruit(self.game, kind="bomb")

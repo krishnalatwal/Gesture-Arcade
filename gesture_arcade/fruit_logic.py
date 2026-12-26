@@ -109,6 +109,17 @@ class FruitGame:
             fruit.vy += GRAVITY * dt
             fruit.x += fruit.vx * dt
             fruit.y += fruit.vy * dt
+            # Bounce off the side walls: a fruit tossed near an edge
+            # with outward drift could otherwise leave the arena
+            # sideways, become impossible to slice, and still cost a
+            # life when it dropped. Bouncing keeps every fruit (and
+            # bomb) in play until it falls out the bottom.
+            if fruit.x < fruit.radius and fruit.vx < 0:
+                fruit.x = fruit.radius
+                fruit.vx = -fruit.vx
+            elif fruit.x > self.width - fruit.radius and fruit.vx > 0:
+                fruit.x = self.width - fruit.radius
+                fruit.vx = -fruit.vx
             fell_out = fruit.y - fruit.radius > self.height and fruit.vy > 0
             if fell_out:
                 # Dropping a real fruit costs a life; letting a bomb

@@ -19,7 +19,7 @@ tracking runs fully locally.
 ## Status (honest)
 
 Built and logic-tested headlessly: the gesture engine and both games'
-rules live in pure modules with 35 unit tests (synthetic hand landmarks,
+rules live in pure modules with 38 unit tests (synthetic hand landmarks,
 deterministic game simulations) — all passing. **Run on a real Mac
 (2026-12-15):** the controller works after a cursor-mapping fix and both
 games were checked. Thresholds (pinch sensitivity, swipe distance,
@@ -95,7 +95,7 @@ gesture_arcade/
   controller.py             Mac mouse+keyboard control app
   fruit_game.py             Fruit Slice renderer
   pong_game.py              Hand Pong renderer
-tests/                      35 unit tests, no camera needed
+tests/                      38 unit tests, no camera needed
 ```
 
 Run tests anytime (no dependencies needed beyond the standard library):
